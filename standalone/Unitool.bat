@@ -200,13 +200,13 @@ if ($SelfTestRoot) {
 
 try {
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
-    Write-Host 'UNITOOL — перенос по списку (один BAT, без Python и EXE)' -ForegroundColor Cyan
-    Write-Host 'Поиск первого уровня. Папки целиком. Без перезаписи. Проверка SHA-256.'
+    Write-Host 'Unitool — копирование по списку номеров' -ForegroundColor Cyan
+    Write-Host 'Ищем файлы и папки в выбранной папке. Занятые имена пропускаем.'
     Write-Host 'Не изменяйте исходники во время операции. Ctrl+C прерывает работу; возможна неполная копия.'
     $source = Get-Root ((Read-Host 'Откуда (путь к папке)').Trim().Trim('"'))
     $target = Get-Root ((Read-Host 'Куда (путь к папке)').Trim().Trim('"'))
     Test-Roots $source $target
-    Write-Host 'Вставьте числа (по одному или таблицу). Для завершения нажмите Enter на пустой строке.'
+    Write-Host 'Вставьте список номеров. Нажмите Enter на пустой строке, чтобы начать поиск.'
     $lines = [Collections.Generic.List[string]]::new()
     do { $line = Read-Host; if ($line.Trim()) { $lines.Add($line) } } while ($line.Trim())
     $numbers = @(Get-Numbers ($lines -join "`n"))
@@ -224,7 +224,7 @@ try {
     Write-Host "Без совпадений: $($missing -join ', ')"
     $ready = @($matches | Where-Object { -not $_.Conflict })
     if ($ready.Count -gt 0) {
-        $choice = Read-Host 'Объекты: Enter = все доступные; или номера строк через запятую; 0 = выход'
+        $choice = Read-Host 'Введите номера строк через запятую. Enter выбирает все доступные, 0 закрывает программу'
         if ($choice.Trim() -eq '0') { return }
         if ($choice.Trim()) {
             if ($choice -notmatch '^\s*\d+(\s*[,; ]\s*\d+)*\s*$') { throw 'Некорректные номера строк.' }

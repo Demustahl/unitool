@@ -1,0 +1,25 @@
+Компоненты переносной сборки Unitool
+
+Unitool использует Qt, PySide6 и Shiboken6. Они поставляются отдельными
+библиотеками под LGPLv3. Тексты LGPLv3 и GPLv3 лежат в _internal/licenses.
+Версии указаны в build-dependencies.txt.
+
+Исходники Qt 6.12.0 (qtbase, включая Windows-плагины):
+https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtbase-everywhere-src-6.12.0.tar.xz
+
+Исходники PySide6 и Shiboken6 версии 6.12.0:
+https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.0-src/pyside-setup-everywhere-src-6.12.0.tar.xz
+
+Библиотеки Qt и PySide6 находятся в _internal/PySide6, Shiboken6 — в
+_internal/shiboken6. Для проверки изменённой библиотеки распакуйте отдельную
+копию сборки, замените в ней соответствующие файлы на совместимые по ABI
+версии и запустите Unitool.exe из этой копии.
+
+Qt содержит сторонний код со своими лицензиями:
+https://doc.qt.io/qt-6.12/licenses-used-in-qt.html
+https://doc.qt.io/qtforpython-6/licenses.html
+
+В комплект также входят CPython, OpenSSL, библиотеки Microsoft Visual C++
+и загрузчик PyInstaller. Тексты лицензий CPython, OpenSSL и PyInstaller
+находятся в _internal/licenses. Лицензия загрузчика PyInstaller содержит
+исключение для приложений, собранных с его помощью.

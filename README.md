@@ -60,6 +60,10 @@ python -m venv .venv
 Распакуйте ZIP целиком, оставьте `_internal` рядом и запустите `Unitool.exe`.
 Python на целевом компьютере устанавливать не нужно.
 
+Для интерфейса используется `PySide6-Essentials`. Состав Windows-плагинов Qt
+задан в `packaging/Unitool.spec`. Версии библиотек и сведения об их лицензиях
+лежат рядом с EXE в `build-dependencies.txt` и `THIRD-PARTY.txt`.
+
 BAT и переносной EXE проверены на Windows 11 x64. Для EXE также рассчитана
 поддержка Windows 10 1809 и новее по [требованиям Qt](https://doc.qt.io/qt-6.12/windows.html).
 Запуск на Windows 10 и перенос на реальную сетевую папку пока отдельно не проверялись.

@@ -19,15 +19,27 @@ $env:PATH = (Join-Path $PSScriptRoot '.venv\Scripts') + ';' +
     (Join-Path $PSScriptRoot '.venv\Lib\site-packages\PySide6') + ';' +
     (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
 
-& $python -m PyInstaller --noconfirm --clean --onedir --windowed --noupx `
-    --name Unitool --paths $PSScriptRoot --distpath dist --workpath build `
-    --specpath build packaging\launcher.py
+& $python -m PyInstaller --noconfirm --clean --distpath dist --workpath build `
+    packaging\Unitool.spec
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed.' }
 
 Copy-Item -LiteralPath packaging\README-portable.txt -Destination dist\Unitool\README.txt
-# Record dependency versions used to produce this artifact.
-& $python -m pip freeze | Set-Content -LiteralPath dist\Unitool\build-dependencies.txt -Encoding utf8
+Copy-Item -LiteralPath packaging\THIRD-PARTY.txt -Destination dist\Unitool
+$versionScript = @'
+import platform
+import ssl
+from importlib.metadata import version
+from PySide6.QtCore import qVersion
+
+print('CPython', platform.python_version())
+print('Qt', qVersion())
+print(ssl.OPENSSL_VERSION)
+for name in ('PySide6-Essentials', 'shiboken6', 'PyInstaller', 'pyinstaller-hooks-contrib'):
+    print(name, version(name))
+'@
+$versions = $versionScript | & $python -
 if ($LASTEXITCODE -ne 0) { throw 'Unable to record dependencies.' }
+$versions | Set-Content -LiteralPath dist\Unitool\build-dependencies.txt -Encoding utf8
 $archive = Join-Path $PSScriptRoot 'dist\Unitool-windows-x64-portable.zip'
 Compress-Archive -Path dist\Unitool -DestinationPath $archive -Force
 $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash

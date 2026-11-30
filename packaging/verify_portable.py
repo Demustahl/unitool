@@ -14,14 +14,29 @@ archive = root / "dist/Unitool-windows-x64-portable.zip"
 destination = Path(tempfile.mkdtemp(prefix="portable-проверка ", dir=root / ".tmp"))
 with zipfile.ZipFile(archive) as z:
     assert z.testzip() is None
+    archived_files = {entry.filename for entry in z.infolist() if not entry.is_dir()}
     z.extractall(destination)
 bundle = destination / "Unitool"
 original = root / "dist/Unitool"
 files = [p for p in original.rglob("*") if p.is_file()]
+assert archived_files == {f"Unitool/{p.relative_to(original).as_posix()}" for p in files}
 for path in files:
     assert hashlib.sha256(path.read_bytes()).digest() == hashlib.sha256((bundle / path.relative_to(original)).read_bytes()).digest()
 assert (bundle / "_internal/python313.dll").is_file()
-assert (bundle / "_internal/PySide6/plugins/platforms/qwindows.dll").is_file()
+qt = bundle / "_internal/PySide6"
+assert {p.name.lower() for p in qt.glob("Qt6*.dll")} == {
+    "qt6core.dll", "qt6gui.dll", "qt6widgets.dll",
+}
+assert {p.relative_to(qt).as_posix().lower() for p in (qt / "plugins").rglob("*.dll")} == {
+    "plugins/platforms/qwindows.dll", "plugins/styles/qmodernwindowsstyle.dll",
+}
+assert not (qt / "translations").exists()
+for path in (
+    "THIRD-PARTY.txt", "build-dependencies.txt", "_internal/licenses/LGPL-3.0.txt",
+    "_internal/licenses/GPL-3.0.txt", "_internal/licenses/CPython/LICENSE.txt",
+    "_internal/licenses/OpenSSL.txt", "_internal/licenses/PyInstaller/COPYING.txt",
+):
+    assert (bundle / path).is_file(), path
 env = {key.upper(): value for key, value in os.environ.items()}
 for key in list(env):
     if key.upper().startswith(("PYTHON", "QT_", "VIRTUAL_ENV")):
